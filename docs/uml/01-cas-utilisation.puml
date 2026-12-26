@@ -1,0 +1,48 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam backgroundColor white
+left to right direction
+actor Visiteur
+actor Vendeur
+actor "Gérant" as Gerant
+actor "Serveur SMTP" as SMTP
+Gerant -|> Vendeur
+rectangle "Parapharmacie" {
+  usecase "S'inscrire" as I
+  usecase "Confirmer son e-mail" as C
+  usecase "S'authentifier" as A
+  usecase "Réinitialiser le mot de passe" as R
+  usecase "Consulter les produits" as CP
+  usecase "Enregistrer une vente" as V
+  usecase "Générer une facture" as F
+  usecase "Appliquer les remises" as REM
+  usecase "Gérer les clients" as CL
+  usecase "Consulter l'historique d'achats" as H
+  usecase "Gérer les produits et catégories" as GP
+  usecase "Suivre les stocks" as S
+  usecase "Gérer les offres" as O
+  usecase "Gérer les fournisseurs" as FO
+  usecase "Commander des produits" as CMD
+  usecase "Réceptionner une commande" as REC
+}
+Visiteur --> I
+Visiteur --> A
+Visiteur --> R
+I ..> C : <<include>>
+C -- SMTP
+R -- SMTP
+Vendeur --> CP
+Vendeur --> V
+Vendeur --> CL
+V ..> F : <<include>>
+V ..> REM : <<include>>
+H ..> CL : <<extend>>
+Gerant --> GP
+Gerant --> S
+Gerant --> O
+Gerant --> FO
+Gerant --> CMD
+Gerant --> REC
+@enduml

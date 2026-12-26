@@ -1,0 +1,25 @@
+@model IEnumerable<Fournisseur>
+@{ ViewData["Title"] = "Fournisseurs"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Fournisseurs</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Nouveau fournisseur</a>
+</div>
+<div class="card">
+    <table class="table mb-0">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Ville</th><th>Commandes</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.Nom</td><td>@f.Telephone</td><td>@f.Email</td><td>@f.Ville</td><td>@f.Commandes.Count</td>
+                <td class="actions">
+                    <form asp-action="Delete" asp-route-id="@f.Id" method="post" onsubmit="return confirm('Supprimer ce fournisseur ?');">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@f.Id">Modifier</a>
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

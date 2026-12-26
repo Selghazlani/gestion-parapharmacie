@@ -1,0 +1,43 @@
+@model IEnumerable<Client>
+@{
+    ViewData["Title"] = "Clients";
+    var tri = ViewData["Tri"] as string;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Clients</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Nouveau client</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6"><input class="form-control" name="recherche" value="@ViewData["Recherche"]" placeholder="Nom, prénom, téléphone ou ville" /></div>
+    <div class="col-md-3">
+        <select class="form-select" name="tri">
+            <option value="">Tri par nom</option>
+            <option value="points" selected="@(tri == "points")">Tri par points</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-primary">Rechercher</button></div>
+</form>
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Client</th><th>Téléphone</th><th>Ville</th><th>Points</th><th>Niveau</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.NomComplet</td><td>@c.Telephone</td><td>@c.Ville</td><td>@c.PointsFidelite</td>
+                <td><span class="badge text-bg-info">@c.Niveau</span></td>
+                <td class="actions">
+                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Supprimer ce client ?');">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@c.Id">Historique</a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.Id">Modifier</a>
+                        @if (User.IsInRole(Roles.Gerant))
+                        {
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        }
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam backgroundColor white
+actor Vendeur
+participant "Vue Ventes" as V
+participant "VentesController" as C
+participant "ParapharmacieContext" as X
+database "SQL Server" as DB
+Vendeur -> V : choisit le client
+V -> C : POST Create(ClientId)
+C -> X : Add(vente) + SaveChangesAsync()
+X -> DB : INSERT Vente (Brouillon)
+loop pour chaque produit
+  Vendeur -> V : produit + quantité
+  V -> C : POST AjouterLigne(id, produitId, quantite)
+  alt stock suffisant et produit non périmé
+    C -> X : ajoute la ligne + SaveChangesAsync()
+  else
+    C --> V : message d'erreur (TempData)
+  end
+end
+Vendeur -> V : Valider et facturer
+V -> C : POST Valider(id)
+C -> X : remise fidélité, totaux, stock, mouvements, points
+C -> X : SaveChangesAsync()
+X -> DB : une seule transaction
+C --> V : redirection vers Facture
+V --> Vendeur : facture imprimable
+@enduml

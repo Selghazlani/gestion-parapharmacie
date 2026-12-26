@@ -1,0 +1,22 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam backgroundColor white
+actor "Gérant" as G
+participant "Vue Commandes" as V
+participant "CommandesController" as C
+participant "ParapharmacieContext" as X
+database "SQL Server" as DB
+G -> V : saisit les quantités reçues
+V -> C : POST Recevoir(id, quantites)
+C -> X : Include(Lignes).ThenInclude(Produit)
+X -> DB : SELECT
+loop pour chaque ligne reçue
+  C -> X : QuantiteStock += quantité reçue
+  C -> X : Add(MouvementStock : Entree)
+end
+C -> X : Statut = Recue ; SaveChangesAsync()
+X -> DB : UPDATE + INSERT
+C --> V : redirection (stock mis à jour)
+@enduml

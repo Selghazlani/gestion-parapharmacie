@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copiez .env.example vers .env}
+    ports:
+      - "14333:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # Serveur e-mail de test : les messages sont visibles sur http://localhost:8025
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: Africa/Casablanca
+      ConnectionStrings__ParapharmacieConnection: "Server=db,1433;Database=BD_Parapharmacie;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True"
+      Smtp__Host: mail
+      Smtp__Port: "1025"
+      Smtp__EnableSsl: "false"
+      Seed__DonneesDemo: "true"
+      Seed__MotDePasseGerant: ${SEED_MDP_GERANT:-Gerant@123}
+      Seed__MotDePasseVendeur: ${SEED_MDP_VENDEUR:-Vendeur@123}
+    volumes:
+      - dpkeys:/home/app/.aspnet/DataProtection-Keys
+
+volumes:
+  sqldata:
+  dpkeys:

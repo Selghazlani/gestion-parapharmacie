@@ -1,0 +1,14 @@
+@model Vente
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Nouvelle vente"; }
+<h1 class="mb-3">Nouvelle vente</h1>
+<div class="card p-4">
+    <form asp-action="Create" method="post">
+        <label class="form-label" for="ClientId">Client</label>
+        <select class="form-select mb-3" id="ClientId" name="ClientId" asp-items='(SelectList)ViewData["ClientId"]!'>
+            <option value="">Client de passage</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Commencer la vente</button>
+        <a class="btn btn-link" asp-controller="Clients" asp-action="Create">Créer un client</a>
+    </form>
+</div>

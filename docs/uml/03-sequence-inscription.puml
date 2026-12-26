@@ -1,0 +1,22 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam backgroundColor white
+actor Utilisateur
+participant "Page Register" as P
+participant "UserManager" as U
+database "SQL Server" as DB
+participant "EmailSender" as E
+Utilisateur -> P : saisit nom, e-mail, mot de passe
+P -> U : CreateAsync(user, motDePasse)
+U -> DB : INSERT AspNetUsers
+P -> U : AddToRoleAsync(user, "Vendeur")
+P -> U : GenerateEmailConfirmationTokenAsync(user)
+P -> E : SendEmailAsync(email, sujet, lien)
+E --> Utilisateur : e-mail avec lien de confirmation
+Utilisateur -> P : clique sur le lien (ConfirmEmail)
+P -> U : ConfirmEmailAsync(user, jeton)
+U -> DB : EmailConfirmed = true
+P --> Utilisateur : compte activé
+@enduml

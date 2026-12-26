@@ -1,0 +1,63 @@
+@model IEnumerable<Produit>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Produits";
+    var gerant = User.IsInRole(Roles.Gerant);
+    var tri = ViewData["Tri"] as string;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Produits</h1>
+    @if (gerant)
+    {
+        <a class="btn btn-primary" asp-action="Create">+ Nouveau produit</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input class="form-control" name="recherche" value="@ViewData["Recherche"]" placeholder="Nom ou référence" /></div>
+    <div class="col-md-3">
+        <select class="form-select" name="categorieId" asp-items='(SelectList)ViewData["Categories"]!'>
+            <option value="">Toutes les catégories</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" name="tri">
+            <option value="">Tri par nom</option>
+            <option value="stock" selected="@(tri == "stock")">Tri par stock</option>
+            <option value="prix" selected="@(tri == "prix")">Prix décroissant</option>
+        </select>
+    </div>
+    <div class="col-md-2 form-check align-self-center">
+        <input class="form-check-input" type="checkbox" name="stockFaible" value="true" id="sf" checked="@((bool)ViewData["StockFaible"]!)" />
+        <label class="form-check-label" for="sf">Stock faible</label>
+    </div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Filtrer</button></div>
+</form>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Référence</th><th>Nom</th><th>Catégorie</th><th>Prix</th><th>Remise</th><th>Stock</th><th>Péremption</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Reference</td>
+                <td>@p.Nom</td>
+                <td>@p.Categorie?.Nom</td>
+                <td class="text-nowrap">@p.PrixVente.ToString("0.00") DH</td>
+                <td class="text-nowrap">@(p.Remise > 0 ? $"-{p.Remise} %" : "")</td>
+                <td><span class="badge @(p.QuantiteStock == 0 ? "text-bg-danger" : p.StockFaible ? "text-bg-warning" : "text-bg-success")">@p.QuantiteStock</span></td>
+                <td>@p.DatePeremption?.ToString("dd/MM/yyyy")</td>
+                <td class="actions">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@p.Id">Détails</a>
+                    @if (gerant)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@p.Id">Modifier</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@p.Id">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

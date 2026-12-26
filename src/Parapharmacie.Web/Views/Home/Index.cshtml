@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var faibles = (List<Produit>)ViewBag.StocksFaibles;
+    var peremptions = (List<Produit>)ViewBag.Peremptions;
+}
+<h1 class="mb-3">Tableau de bord</h1>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Ventes du jour</div><div class="valeur">@(((decimal)ViewBag.CaJour).ToString("N2")) DH</div></div></div>
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Chiffre d'affaires du mois</div><div class="valeur">@(((decimal)ViewBag.CaMois).ToString("N2")) DH</div></div></div>
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Factures du mois</div><div class="valeur">@ViewBag.NbVentesMois</div></div></div>
+    <div class="col-md-3"><div class="card kpi p-3"><div class="text-muted">Clients</div><div class="valeur">@ViewBag.NbClients</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h2>Alertes de stock (@faibles.Count)</h2>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Produit</th><th>Stock</th><th>Seuil</th></tr></thead>
+                <tbody>
+                @foreach (var p in faibles)
+                {
+                    <tr>
+                        <td><a asp-controller="Produits" asp-action="Details" asp-route-id="@p.Id">@p.Nom</a></td>
+                        <td><span class="badge @(p.QuantiteStock == 0 ? "text-bg-danger" : "text-bg-warning")">@p.QuantiteStock</span></td>
+                        <td>@p.SeuilAlerte</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h2>Péremption sous 90 jours (@peremptions.Count)</h2>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Produit</th><th>Date</th><th>Stock</th></tr></thead>
+                <tbody>
+                @foreach (var p in peremptions)
+                {
+                    <tr>
+                        <td><a asp-controller="Produits" asp-action="Details" asp-route-id="@p.Id">@p.Nom</a></td>
+                        <td>@p.DatePeremption?.ToString("dd/MM/yyyy")</td>
+                        <td>@p.QuantiteStock</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

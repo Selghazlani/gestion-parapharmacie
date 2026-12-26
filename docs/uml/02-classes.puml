@@ -1,0 +1,111 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam backgroundColor white
+hide circle
+skinparam classAttributeIconSize 0
+package "Module 1 : Stocks" {
+ class Categorie {
+  +Id : int
+  +Nom : string
+  +Description : string
+ }
+ class Produit {
+  +Id : int
+  +Reference : string
+  +Nom : string
+  +PrixAchat : decimal
+  +PrixVente : decimal
+  +QuantiteStock : int
+  +SeuilAlerte : int
+  +Remise : int
+  +DatePeremption : DateTime
+  +StockFaible : bool
+ }
+ class MouvementStock {
+  +Id : int
+  +Date : DateTime
+  +Type : TypeMouvement
+  +Quantite : int
+  +Motif : string
+ }
+}
+package "Module 2 : Ventes" {
+ class Vente {
+  +Id : int
+  +DateVente : DateTime
+  +Statut : StatutVente
+  +Vendeur : string
+  +RemiseFidelite : int
+  +TotalBrut : decimal
+  +TotalRemise : decimal
+  +TotalNet : decimal
+  +PointsGagnes : int
+  +NumeroFacture : string
+  +CalculerTotaux()
+ }
+ class LigneVente {
+  +Id : int
+  +Quantite : int
+  +PrixUnitaire : decimal
+  +RemisePourcentage : int
+  +Montant : decimal
+ }
+}
+package "Module 3 : Clients" {
+ class Client {
+  +Id : int
+  +Nom : string
+  +Prenom : string
+  +Telephone : string
+  +Email : string
+  +Adresse : string
+  +Ville : string
+  +DateInscription : DateTime
+  +PointsFidelite : int
+  +Niveau : string
+  +RemiseNiveau : int
+ }
+ class Offre {
+  +Id : int
+  +Titre : string
+  +Pourcentage : int
+  +PointsMinimum : int
+  +DateDebut : DateTime
+  +DateFin : DateTime
+ }
+}
+package "Module 4 : Commandes" {
+ class Fournisseur {
+  +Id : int
+  +Nom : string
+  +Telephone : string
+  +Email : string
+  +Ville : string
+ }
+ class CommandeFournisseur {
+  +Id : int
+  +DateCommande : DateTime
+  +DateReception : DateTime
+  +Statut : StatutCommande
+  +Numero : string
+  +Total : decimal
+ }
+ class LigneCommande {
+  +Id : int
+  +Quantite : int
+  +QuantiteRecue : int
+  +PrixAchat : decimal
+ }
+}
+Categorie "1" -- "0..*" Produit
+Produit "1" -- "0..*" MouvementStock
+Vente "1" *-- "0..*" LigneVente
+LigneVente "0..*" --> "1" Produit
+Client "0..1" -- "0..*" Vente
+Vente ..> Offre : <<utilise>>
+Fournisseur "1" -- "0..*" CommandeFournisseur
+CommandeFournisseur "1" *-- "0..*" LigneCommande
+LigneCommande "0..*" --> "1" Produit
+@enduml

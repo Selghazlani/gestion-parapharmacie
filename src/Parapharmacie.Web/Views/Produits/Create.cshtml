@@ -1,0 +1,12 @@
+@model Produit
+@{ ViewData["Title"] = "Nouveau produit"; }
+<h1 class="mb-3">@ViewData["Title"]</h1>
+<div class="card p-4">
+    <form asp-action="Create" method="post">
+
+        <partial name="_Formulaire" model="Model" />
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

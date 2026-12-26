@@ -1,0 +1,4 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Erreur"; }
+<h1>Une erreur est survenue</h1>
+<p>Veuillez réessayer. @if (Model.ShowRequestId) { <span>Référence : <code>@Model.RequestId</code></span> }</p>

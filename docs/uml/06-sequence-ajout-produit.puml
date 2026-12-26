@@ -1,0 +1,24 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam backgroundColor white
+actor "Gérant" as G
+participant "Vue Create" as V
+participant "ProduitsController" as C
+participant "ParapharmacieContext" as X
+database "SQL Server" as DB
+G -> C : GET Produits/Create
+C -> X : liste des catégories
+C --> V : formulaire (SelectList)
+G -> V : remplit et envoie
+V -> C : POST Create([Bind] produit)
+C -> X : AnyAsync(même référence)
+alt ModelState valide
+  C -> X : Add(produit) + SaveChangesAsync()
+  X -> DB : INSERT
+  C --> G : redirection vers Index
+else
+  C --> V : formulaire avec messages d'erreur
+end
+@enduml

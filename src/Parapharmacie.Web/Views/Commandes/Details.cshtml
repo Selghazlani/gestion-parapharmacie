@@ -1,0 +1,94 @@
+@model CommandeFournisseur
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = Model.Numero;
+    var brouillon = Model.Statut == StatutCommande.Brouillon;
+    var envoyee = Model.Statut == StatutCommande.Envoyee;
+}
+<h1 class="mb-1">Commande @Model.Numero</h1>
+<p class="text-muted">
+    Fournisseur : @Model.Fournisseur?.Nom · Statut : @Model.Statut
+    @if (Model.DateReception != null) { <span>· Reçue le @Model.DateReception.Value.ToString("dd/MM/yyyy")</span> }
+</p>
+
+@if (brouillon)
+{
+    <div class="card p-3 mb-3">
+        <form asp-action="AjouterLigne" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label">Produit</label>
+                <select class="form-select" name="produitId" asp-items='(SelectList)ViewData["ProduitId"]!'></select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Quantité</label>
+                <input class="form-control" type="number" name="quantite" value="10" min="1" max="10000" required />
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Ajouter</button></div>
+        </form>
+        <form asp-action="Reapprovisionner" asp-route-id="@Model.Id" method="post" class="mt-2">
+            <button class="btn btn-sm btn-outline-primary">Ajouter les produits sous le seuil d'alerte</button>
+        </form>
+    </div>
+}
+
+@if (envoyee)
+{
+    <form id="reception" asp-action="Recevoir" asp-route-id="@Model.Id" method="post"></form>
+}
+
+<div class="card mb-3">
+    <table class="table mb-0">
+        <thead><tr><th>Produit</th><th>Commandé</th><th>Reçu</th><th>Prix d'achat</th><th>Montant</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lignes)
+        {
+            <tr>
+                <td>@l.Produit?.Nom</td><td>@l.Quantite</td>
+                <td>
+                    @if (envoyee)
+                    {
+                        <input form="reception" class="form-control form-control-sm" style="width:7rem" type="number" min="0" max="10000" name="quantites[@l.Id]" value="@l.Quantite" />
+                    }
+                    else if (Model.Statut == StatutCommande.Recue)
+                    {
+                        @l.QuantiteRecue
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
+                <td>@l.PrixAchat.ToString("0.00") DH</td><td>@((l.Quantite * l.PrixAchat).ToString("0.00")) DH</td>
+                <td class="actions">
+                    @if (brouillon)
+                    {
+                        <form asp-action="RetirerLigne" asp-route-id="@Model.Id" asp-route-ligneId="@l.Id" method="post">
+                            <button class="btn btn-sm btn-outline-danger">Retirer</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+        <tfoot><tr><th colspan="4" class="text-end">Total</th><th>@Model.Total.ToString("0.00") DH</th><th></th></tr></tfoot>
+    </table>
+</div>
+
+<div class="d-flex gap-2">
+    @if (brouillon)
+    {
+        <form asp-action="Envoyer" asp-route-id="@Model.Id" method="post"><button class="btn btn-primary">Envoyer la commande</button></form>
+    }
+    @if (envoyee)
+    {
+        @* Jeton anti-falsification ajouté automatiquement au formulaire "reception" *@
+        <button form="reception" type="submit" class="btn btn-primary">Valider la réception</button>
+    }
+    @if (brouillon || envoyee)
+    {
+        <form asp-action="Annuler" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Annuler cette commande ?');">
+            <button class="btn btn-outline-danger">Annuler la commande</button>
+        </form>
+    }
+    <a class="btn btn-link" asp-action="Index">Retour</a>
+</div>

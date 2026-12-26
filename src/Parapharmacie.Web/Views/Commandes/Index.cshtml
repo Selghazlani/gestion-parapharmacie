@@ -1,0 +1,32 @@
+@model IEnumerable<CommandeFournisseur>
+@{
+    ViewData["Title"] = "Commandes fournisseurs";
+    var statut = ViewData["Statut"] as StatutCommande?;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Commandes fournisseurs</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Nouvelle commande</a>
+</div>
+<div class="btn-group mb-3">
+    <a class="btn btn-sm @(statut == null ? "btn-primary" : "btn-outline-secondary")" asp-action="Index">Toutes</a>
+    @foreach (var s in Enum.GetValues<StatutCommande>())
+    {
+        <a class="btn btn-sm @(statut == s ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-statut="@s">@s</a>
+    }
+</div>
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>N°</th><th>Fournisseur</th><th>Date</th><th>Statut</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Numero</td><td>@c.Fournisseur?.Nom</td><td>@c.DateCommande.ToString("dd/MM/yyyy")</td>
+                <td><span class="badge @(c.Statut == StatutCommande.Recue ? "text-bg-success" : c.Statut == StatutCommande.Envoyee ? "text-bg-info" : c.Statut == StatutCommande.Annulee ? "text-bg-secondary" : "text-bg-warning")">@c.Statut</span></td>
+                <td>@c.Total.ToString("0.00") DH</td>
+                <td class="actions"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@c.Id">Ouvrir</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,43 @@
+@model Vente
+@{ ViewData["Title"] = Model.NumeroFacture; }
+<div class="card p-4 mb-3">
+    <div class="d-flex justify-content-between">
+        <div>
+            <h1>Parapharmacie</h1>
+            <p class="text-muted mb-0">Produits de santé et de bien-être</p>
+        </div>
+        <div class="text-end">
+            <h2>Facture @Model.NumeroFacture</h2>
+            <p class="mb-0">@Model.DateVente.ToString("dd/MM/yyyy HH:mm")</p>
+            <p class="mb-0">Vendeur : @Model.Vendeur</p>
+        </div>
+    </div>
+    <hr />
+    <p><strong>Client :</strong> @(Model.Client?.NomComplet ?? "Client de passage") @Model.Client?.Telephone</p>
+    <table class="table">
+        <thead><tr><th>Produit</th><th>Qté</th><th>Prix unitaire</th><th>Remise</th><th class="text-end">Montant</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lignes)
+        {
+            <tr>
+                <td>@l.Produit?.Nom</td><td>@l.Quantite</td><td>@l.PrixUnitaire.ToString("0.00") DH</td>
+                <td>@l.RemisePourcentage %</td><td class="text-end">@l.Montant.ToString("0.00") DH</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <div class="text-end">
+        <div>Total brut : @Model.TotalBrut.ToString("0.00") DH</div>
+        <div>Remise fidélité appliquée : @Model.RemiseFidelite %</div>
+        <div>Total des remises : @Model.TotalRemise.ToString("0.00") DH</div>
+        <div class="fs-4 fw-semibold">Net à payer : @Model.TotalNet.ToString("0.00") DH</div>
+        @if (Model.Client != null)
+        {
+            <div class="text-muted">Points de fidélité gagnés : @Model.PointsGagnes</div>
+        }
+    </div>
+</div>
+<div class="no-print">
+    <button class="btn btn-primary" onclick="window.print()">Imprimer / PDF</button>
+    <a class="btn btn-link" asp-action="Index">Retour aux ventes</a>
+</div>
