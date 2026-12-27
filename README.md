@@ -54,21 +54,6 @@ Prérequis : SDK .NET 10 et SQL Server LocalDB.
 
 Pour recevoir les e-mails d'inscription sans Docker, renseigner la section `Smtp` (voir [docs/configuration.md](docs/configuration.md)).
 
-## Vérifications manuelles avant la démonstration
-
-Les scénarios ci-dessous sont une **check-list à exécuter sur la machine de l'équipe** avant la présentation. Ils ne constituent pas une déclaration de tests déjà réalisés. Notez le résultat réellement observé et préparez les comptes/données nécessaires.
-
-- [ ] Démarrer l'application avec `docker compose up --build` et ouvrir `http://localhost:8080`.
-- [ ] Se connecter avec un compte Gérant, puis vérifier l'accès aux produits, catégories, fournisseurs et commandes.
-- [ ] Se connecter avec un compte Vendeur, enregistrer une vente et vérifier qu'un accès réservé au Gérant est refusé.
-- [ ] Créer un compte et vérifier l'e-mail de confirmation dans Mailpit (`http://localhost:8025`) ; vérifier aussi le parcours de mot de passe oublié si le temps le permet.
-- [ ] Enregistrer une vente avec un produit disponible et vérifier la facture ainsi que la mise à jour du stock.
-- [ ] Essayer une quantité supérieure au stock disponible et vérifier que la vente est bloquée.
-- [ ] Essayer de vendre un produit dont la date de péremption est dépassée et vérifier que la validation est refusée.
-- [ ] Créer une commande fournisseur, enregistrer sa réception et vérifier l'évolution du stock.
-- [ ] Vérifier l'historique d'achats d'un client et le calcul des points de fidélité.
-
-Pour chaque scénario, conservez une capture d'écran ou une note du résultat réellement constaté. Ne marquez un scénario comme réussi qu'après l'avoir exécuté.
 
 ## Comptes de démonstration
 
